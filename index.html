@@ -19,7 +19,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 @media(max-width:560px){.shell{width:min(100% - 22px,760px);padding-top:16px}.brand-mark{width:39px;height:39px}.brand-name{font-size:16px}.brand-sub{font-size:9px}.header-links{gap:5px}.pill-link{padding:9px 11px;font-size:11px}.hero{margin-bottom:20px}.panel{border-radius:22px;padding:22px 17px}.options{grid-template-columns:1fr;gap:8px}.option-btn{min-height:57px;padding:13px 15px}.result-grid{grid-template-columns:1fr}.result-card{padding:19px}.result-card h3{font-size:19px}.rank{margin-bottom:10px}.result-card .save-btn{max-width:220px}.result-card{display:grid;grid-template-columns:1fr;justify-items:start}.result-card .save-btn{width:100%}.result-card a.recipe{margin-bottom:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
-.mode-picker{display:none;margin-bottom:20px;padding:clamp(20px,5vw,32px);background:var(--card);border:1px solid #e8e9e1;border-radius:26px;box-shadow:var(--shadow)}
+.mode-picker{display:block;margin-bottom:20px;padding:clamp(20px,5vw,32px);background:var(--card);border:1px solid #e8e9e1;border-radius:26px;box-shadow:var(--shadow)}
 .mode-heading{text-align:center;margin-bottom:22px}.mode-heading .eyebrow{justify-content:center}.mode-heading h2{font-size:clamp(21px,4vw,27px);margin:10px 0 6px;letter-spacing:-.035em}.mode-heading p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
 .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mode-card{display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:20px;padding:22px 20px;transition:transform .16s,border-color .16s,box-shadow .16s}.mode-card:hover{transform:translateY(-2px);border-color:#a8bba6;box-shadow:0 8px 24px #24332c0e}.mode-icon{font-size:26px;display:block;margin-bottom:10px}.mode-card strong{display:block;font-size:16px;margin-bottom:8px;color:var(--ink)}.mode-card > span:not(.mode-icon){display:block;color:var(--muted);font-size:12px;line-height:1.8}.mode-card:focus-visible{outline:3px solid #d6a16e;outline-offset:3px}.mode-card em{display:inline-block;font-style:normal;color:var(--green);font-size:11px;font-weight:800;margin-top:12px}
 .option-btn.selected{border-color:var(--green);background:var(--mint);box-shadow:inset 0 0 0 1px var(--green)}.option-btn.selected:after{content:'✓';color:var(--green);font-weight:900}
@@ -286,23 +286,62 @@ body:not(.diagnosis-active) .hero-stamp{left:-8px;bottom:0;padding:12px 15px;fon
  body:not(.diagnosis-active) .hero-stamp{left:0;padding:8px 10px;font-size:9px}
 }
 
+/* A calmer landing page with two clear ways to choose tonight's meal. */
+body:not(.diagnosis-active) .hero{min-height:0;margin-bottom:18px;padding:clamp(25px,4vw,42px);gap:clamp(22px,4vw,42px)}
+body:not(.diagnosis-active) .hero-copy{max-width:500px}
+body:not(.diagnosis-active) .hero h1{margin:16px 0 10px;line-height:1.32}
+body:not(.diagnosis-active) .hero .hero-lead{max-width:390px;font-size:13px;line-height:1.8}
+body:not(.diagnosis-active) .hero-countline{margin:17px 0 0;padding:9px 12px;max-width:260px}
+.hero-count-number{font-size:30px}
+.hero-count-copy{font-size:10px}
+.hero-count-copy strong{font-size:11px}
+.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:470px;margin-top:16px}
+body:not(.diagnosis-active) .hero-actions .hero-cta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:0;padding:11px 13px;border-radius:9px;font-size:12px;line-height:1.45;text-align:center;box-shadow:0 3px 0 #235e39}
+body:not(.diagnosis-active) .hero-actions .hero-cta-secondary{border:1px solid #bfd4ba;background:#fff;color:#315a3a;box-shadow:0 3px 0 #d8e6d4}
+body:not(.diagnosis-active) .hero-actions .hero-cta-secondary:hover{background:#f6faf3;box-shadow:0 1px 0 #d8e6d4}
+body:not(.diagnosis-active) .step-showcase,body:not(.diagnosis-active) .small-note{display:none!important}
+.mode-picker{margin-top:0;padding:20px 22px;border-radius:20px}
+.mode-heading{margin-bottom:14px}
+.mode-heading h2{margin:0;font-size:20px}
+.mode-heading .eyebrow{display:none}
+.mode-card{min-height:120px;padding:18px 20px;border-radius:15px}
+.mode-card .mode-icon{display:inline-grid;vertical-align:middle;width:38px;height:38px;margin:0 10px 0 0;font-size:21px;border-radius:12px}
+.mode-card strong{display:inline-block;vertical-align:middle;margin:0;font-size:14px}
+.mode-card>span:not(.mode-icon){margin-top:10px;font-size:11px}
+.mode-card em{margin-top:8px;font-size:10px}
+.footer{margin-top:23px}
+@media(max-width:820px){body:not(.diagnosis-active) .hero{min-height:0}.hero-actions{max-width:500px}}
+@media(max-width:560px){
+ body:not(.diagnosis-active) .hero{padding:22px 18px 20px;gap:0}
+ body:not(.diagnosis-active) .hero h1{font-size:clamp(30px,8vw,38px);margin:13px 0 8px}
+ body:not(.diagnosis-active) .hero .hero-lead{font-size:12px}
+ .hero-countline{margin:13px 0 0;padding:8px 10px}
+ .hero-count-number{font-size:27px}
+ .hero-actions{grid-template-columns:1fr;gap:8px;margin-top:13px}
+ body:not(.diagnosis-active) .hero-actions .hero-cta{min-height:46px}
+ .mode-picker{padding:17px 15px;border-radius:18px}
+ .mode-grid{grid-template-columns:1fr;gap:8px}
+ .mode-card{min-height:0;padding:14px 15px}
+ .mode-card>span:not(.mode-icon){margin-top:6px}
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
 <a class="brand" href="index.html"><span class="brand-mark">⌂</span><span><span class="brand-name">献立日和</span><span class="brand-sub">YOUR DAILY MEAL COMPASS</span></span></a>
-<nav class="header-links"><a class="pill-link" href="roulette.html">🎲 夜ご飯ルーレット</a><a class="pill-link" href="favorites.html">♡ お気に入り</a><button class="pill-link" id="reset-top" type="button">↻ やり直す</button></nav>
+<nav class="header-links" aria-label="サイトメニュー"><a class="pill-link" href="favorites.html">♡ お気に入り</a></nav>
 </header>
 <section class="hero">
  <div class="hero-copy">
-  <span class="eyebrow"><span class="hero-live-dot"></span> FIND YOUR NEXT FAVORITE</span>
-  <h1>今日の「食べたい」が、<br><em>きっと見つかる。</em></h1>
-  <p class="hero-lead">和食も洋食も、がっつりごはんも。<br>今の気分から、次のお気に入りを探そう。</p>
-  <div class="hero-countline"><span class="hero-count-number">438</span><span class="hero-count-copy">種類の料理から<br><strong>あなた好みの一皿を発見！</strong></span></div>
-  <div class="hero-highlights"><span>🍚 主食から選べる</span><span>🥬 食材で絞れる</span><span>✨ 新しい料理に出会える</span></div>
-  <a class="hero-cta" href="#mode-picker">献立探しをはじめる <span aria-hidden="true">→</span></a>
-  <span class="hero-note">迷う時間も、ちょっと楽しい食事の時間に。</span>
+  <span class="eyebrow"><span class="hero-live-dot"></span> TONIGHT, MADE EASY</span>
+  <h1>今夜のごはん、<br><em>気分で決めよう。</em></h1>
+  <p class="hero-lead">診断で好みを絞るか、ルーレットにおまかせ。</p>
+  <div class="hero-countline"><span class="hero-count-number">438</span><span class="hero-count-copy">品の料理から<br><strong>今夜の一皿を選べます</strong></span></div>
+  <div class="hero-actions">
+   <a class="hero-cta" href="#mode-picker">気分から診断する <span aria-hidden="true">→</span></a>
+   <a class="hero-cta hero-cta-secondary" href="roulette.html">🎲 ルーレットにおまかせ</a>
+  </div>
  </div>
  <div class="hero-visual" aria-label="新鮮な野菜を使った料理のイメージ">
   <div class="hero-photo-frame"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1100&q=85" alt="彩り豊かなサラダボウル" fetchpriority="high"></div>
@@ -310,18 +349,12 @@ body:not(.diagnosis-active) .hero-stamp{left:-8px;bottom:0;padding:12px 15px;fon
   <span class="hero-stamp"><span>🍃</span> おいしい毎日を<br>もっと気軽に</span>
  </div>
 </section>
-<section class="step-showcase" aria-label="献立診断の流れ">
- <div class="step-intro"><span class="eyebrow">EASY 3 STEPS</span><h2>かんたん、3ステップ</h2><p>今の気分を選ぶだけで、<br>ぴったりの料理を探せます。</p></div>
- <article class="step-card"><span class="step-number">01</span><div class="step-illustration step-rice" aria-hidden="true">🍚</div><h3>主食を選ぶ</h3><p>ごはん・麺・パンなど、食べたいものから。</p><span class="step-tags">ごはん　麺　パン</span></article>
- <article class="step-card"><span class="step-number">02</span><div class="step-illustration step-greens" aria-hidden="true">🥬</div><h3>食材を選ぶ</h3><p>お肉や魚介、野菜などの気分に合わせて。</p><span class="step-tags">肉　魚介　野菜</span></article>
- <article class="step-card"><span class="step-number">03</span><div class="step-illustration step-taste" aria-hidden="true">🥗</div><h3>好みの味を選ぶ</h3><p>その日の気分に合う味付けをセレクト。</p><span class="step-tags">甘辛　塩味　みそ味</span></article>
-</section>
 <main>
 <section class="mode-picker" id="mode-picker" aria-labelledby="mode-heading">
- <div class="mode-heading"><span class="eyebrow">CHOOSE YOUR STYLE</span><h2 id="mode-heading">どんなふうに決める？</h2><p>さっと決めたい日も、じっくり選びたい日も。</p></div>
+ <div class="mode-heading"><span class="eyebrow">MEAL DIAGNOSIS</span><h2 id="mode-heading">診断方法を選ぶ</h2></div>
  <div class="mode-grid">
-  <button type="button" class="mode-card" id="quick-mode"><span class="mode-icon">⚡</span><strong>かんたん診断</strong><span>3つの質問だけで、今の気分に合う候補を提案。</span><em>約30秒で完了 →</em></button>
-  <button type="button" class="mode-card" id="full-mode"><span class="mode-icon">🍽️</span><strong>じっくり診断</strong><span>主食・ジャンル・食材など、細かい条件まで選べます。</span><em>好みを詳しく設定 →</em></button>
+  <button type="button" class="mode-card" id="quick-mode"><span class="mode-icon">⚡</span><strong>かんたん診断</strong><span>3問・約30秒</span><em>すぐ決める →</em></button>
+  <button type="button" class="mode-card" id="full-mode"><span class="mode-icon">🍽️</span><strong>じっくり診断</strong><span>主食・食材・味から選ぶ</span><em>細かく決める →</em></button>
  </div>
 </section>
 <section class="panel" id="question-card" aria-live="polite" style="display:none">
@@ -333,8 +366,9 @@ body:not(.diagnosis-active) .hero-stamp{left:-8px;bottom:0;padding:12px 15px;fon
 </section>
 <section id="result" aria-live="polite"></section>
 </main>
-<p class="small-note" id="small-note">答えに正解はありません。今の気分で選んでね。</p>
-<img class="leaf-corner leaf-bottom" src="./assets/botanical-branch.svg" alt="" aria-hidden="true">\n<footer class="footer"><span class="footer-mark">❧</span><br>献立日和 · 毎日の「何食べよう？」を、ちょっと楽しく。<br><span class="footer-small">GOOD FOOD, GOOD MOOD.</span></footer>
+<p class="small-note" id="small-note" hidden></p>
+<img class="leaf-corner leaf-bottom" src="./assets/botanical-branch.svg" alt="" aria-hidden="true">
+<footer class="footer"><span class="footer-mark">❧</span><br>献立日和 · 今日のごはん選び</footer>
 </div>
 <script>
 const ingredientGroups = [
@@ -813,7 +847,6 @@ function saveMenu(name,link){
 }
 $("back-btn").addEventListener("click",goBack);
 $("reset-btn").addEventListener("click",resetAll);
-$("reset-top").addEventListener("click",resetAll);
 $("mode-back-btn").addEventListener("click",returnToModes);
 $("quick-mode").addEventListener("click",()=>setMode("quick"));
 $("full-mode").addEventListener("click",()=>setMode("full"));

@@ -53,6 +53,47 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d6a
 @keyframes appear{from{opacity:.35;transform:translateY(5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.shell{padding:15px 16px 25px}header{align-items:flex-start;margin-bottom:28px}.brand-mark{width:36px;height:36px}.brand-name{font-size:15px}.brand-sub{font-size:8px}.header-links{justify-content:flex-end;gap:6px}.pill-link{padding:7px 10px;font-size:10px}.controls{align-items:stretch;flex-direction:column}.filter,select,.spin{width:100%}.result{min-height:220px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* A little theatre while the wheel chooses, while keeping the final dish easy to read. */
+.roulette-panel{padding:clamp(22px,5vw,44px);border-color:#dce6d9}
+.intro{margin-bottom:22px}
+.intro .eyebrow{display:inline-block;padding:7px 11px;border-radius:999px;background:#e6efe4;color:#456b4c}
+.intro h1{margin:12px 0 6px}
+.intro p{font-size:13px}
+.result{min-height:250px;border-style:solid;border-color:#e5eade;background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f6f8f2 70%);transition:background .25s,border-color .25s}
+.result.is-spinning{border-color:#ddc48c;background:radial-gradient(ellipse at center,#fff8df 0%,#f6f3e6 70%);overflow:hidden}
+.spin-stage{display:flex;align-items:center;justify-content:center;gap:24px;width:100%;animation:stage-in .28s ease both}
+.wheel-wrap{position:relative;flex:0 0 auto;width:132px;height:132px}
+.wheel-pointer{position:absolute;z-index:2;top:-5px;left:50%;width:22px;height:27px;transform:translateX(-50%);filter:drop-shadow(0 2px 2px #25352b35)}
+.wheel-pointer:before{content:"";position:absolute;left:4px;top:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:17px solid #cc8c44}
+.wheel-pointer:after{content:"";position:absolute;left:8px;top:13px;width:7px;height:7px;border-radius:50%;background:#fff1cc;border:2px solid #cc8c44}
+.spin-wheel{position:absolute;inset:4px;border:7px solid #fff;border-radius:50%;background:conic-gradient(#d5a85f 0deg 30deg,#f4e6c8 30deg 60deg,#72916c 60deg 90deg,#e7d5ad 90deg 120deg,#9fb18a 120deg 150deg,#f5e9cd 150deg 180deg,#d5a85f 180deg 210deg,#f4e6c8 210deg 240deg,#72916c 240deg 270deg,#e7d5ad 270deg 300deg,#9fb18a 300deg 330deg,#f5e9cd 330deg 360deg);box-shadow:0 8px 22px #475b3e25, inset 0 0 0 2px #fff9e9;animation:wheel-turn 1s linear infinite}
+.spin-wheel:before{content:"";position:absolute;inset:31px;border:4px solid #fff;border-radius:50%;background:#fffdf6;box-shadow:0 2px 8px #3e4e3220}
+.wheel-core{position:absolute;z-index:1;inset:0;display:grid;place-items:center;font-size:26px;animation:core-bob .45s ease-in-out infinite alternate}
+.spin-copy{min-width:0;max-width:310px;text-align:left}
+.spin-title{margin:0 0 6px;color:#718078;font-size:11px;font-weight:800;letter-spacing:.08em}
+.ticker-window{min-height:2.8em;display:flex;align-items:center;justify-content:flex-start;overflow:hidden}
+.ticker-name{font-size:clamp(22px,4vw,32px);font-weight:900;line-height:1.35;overflow-wrap:anywhere;color:#304c36}
+.ticker-name.tick{animation:tick-in .13s ease both}
+.spin-caption{margin:5px 0 0;color:#899287;font-size:11px}
+.dish{width:min(100%,580px);padding:10px 12px;animation:dish-reveal .65s cubic-bezier(.16,1,.3,1) both}
+.dish-label{display:inline-flex;padding:6px 11px;border:1px solid #d6e3d0;border-radius:999px;background:#eef5eb}
+.dish h2{margin:13px 0 12px;color:#2d4c35}
+.dish .tag{padding:6px 11px;background:#edf3e8}
+.dish .recipe{margin-top:20px;border-color:#cfddca;background:#fff}
+.dish .recipe:hover{background:#f2f7ef}
+.spin{min-height:49px;padding:11px 24px;letter-spacing:.01em;transition:transform .18s,background .18s,box-shadow .18s}
+.spin:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px #34513e2c}
+.spin:disabled{opacity:.72}
+.filter select{min-height:47px}
+.secondary{transition:background .15s,border-color .15s}
+.secondary:hover{border-color:#bdcfb7;color:#456b4c}
+@keyframes wheel-turn{to{transform:rotate(360deg)}}
+@keyframes core-bob{to{transform:scale(1.16) rotate(8deg)}}
+@keyframes stage-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tick-in{from{opacity:.4;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dish-reveal{0%{opacity:0;transform:translateY(12px) scale(.94)}65%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.spin-stage{flex-direction:column;gap:13px}.wheel-wrap{width:112px;height:112px}.spin-copy{text-align:center}.ticker-window{justify-content:center;min-height:2.7em}.spin-copy{max-width:100%}.dish h2{margin-top:10px}.result{min-height:270px}}
+@media(prefers-reduced-motion:reduce){.spin-wheel,.wheel-core,.ticker-name.tick,.dish,.spin-stage{animation:none!important}}
 </style>
 </head>
 <body>
@@ -101,6 +142,8 @@ const poolNote = $("#pool-note");
 let dinnerMenus = [];
 let remainingMenus = [];
 let currentMenu = null;
+let spinTimer = null;
+let isSpinning = false;
 
 function currentPool() {
   const staple = stapleFilter.value;
@@ -115,9 +158,9 @@ function updatePoolNote() {
       ? "この条件の料理をすべて紹介しました。候補をリセットして、もう一度楽しめます。"
       : "夕食向け " + pool.length + "品 · あと " + left + "品から選べます（同じ条件では重複しません）"
     : "この主食に合う夕食の料理が見つかりませんでした。別の条件を選んでください。";
-  spinButton.disabled = pool.length === 0 || left === 0;
-  spinButton.textContent = currentMenu && left === 0 ? "🎲 もう一度回す" : "🎲 ルーレットを回す";
-  if (currentMenu && left === 0) spinButton.disabled = false;
+  spinButton.disabled = isSpinning || pool.length === 0 || left === 0;
+  spinButton.textContent = isSpinning ? "抽選中…" : currentMenu && left === 0 ? "🎲 もう一度回す" : "🎲 ルーレットを回す";
+  if (!isSpinning && currentMenu && left === 0) spinButton.disabled = false;
 }
 
 function showDish(item) {
@@ -153,6 +196,7 @@ function showDish(item) {
 }
 
 function spin() {
+  if (isSpinning) return;
   let pool = remainingMenus.filter((item) => !stapleFilter.value || item["主食"] === stapleFilter.value);
   if (!pool.length) {
     if (currentPool().length) {
@@ -165,12 +209,67 @@ function spin() {
   const chosenIndex = Math.floor(Math.random() * pool.length);
   const chosen = pool[chosenIndex];
   remainingMenus = remainingMenus.filter((item) => item !== chosen);
-  showDish(chosen);
-  resetButton.hidden = false;
-  updatePoolNote();
+  isSpinning = true;
+  spinButton.disabled = true;
+  spinButton.textContent = "抽選中…";
+  stapleFilter.disabled = true;
+  poolNote.textContent = "ルーレットが今夜の一皿を選んでいます…";
+  result.classList.add("is-spinning");
+  const stage = document.createElement("div");
+  stage.className = "spin-stage";
+  stage.setAttribute("role", "status");
+  const wheelWrap = document.createElement("div");
+  wheelWrap.className = "wheel-wrap";
+  wheelWrap.setAttribute("aria-hidden", "true");
+  const pointer = document.createElement("span");
+  pointer.className = "wheel-pointer";
+  const wheel = document.createElement("div");
+  wheel.className = "spin-wheel";
+  const core = document.createElement("span");
+  core.className = "wheel-core";
+  core.textContent = "🍲";
+  wheelWrap.append(pointer, wheel, core);
+  const copy = document.createElement("div");
+  copy.className = "spin-copy";
+  const spinTitle = document.createElement("p");
+  spinTitle.className = "spin-title";
+  spinTitle.textContent = "TONIGHT’S PICK";
+  const tickerWindow = document.createElement("div");
+  tickerWindow.className = "ticker-window";
+  const ticker = document.createElement("span");
+  ticker.className = "ticker-name";
+  ticker.textContent = chosen["メニュー名"];
+  tickerWindow.appendChild(ticker);
+  const caption = document.createElement("p");
+  caption.className = "spin-caption";
+  caption.textContent = "あと少しで決まります…";
+  copy.append(spinTitle, tickerWindow, caption);
+  stage.append(wheelWrap, copy);
+  result.replaceChildren(stage);
+  resetButton.hidden = true;
+  stapleFilter.disabled = true;
+  spinTimer = setInterval(() => {
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    ticker.textContent = next["メニュー名"];
+    ticker.classList.remove("tick");
+    void ticker.offsetWidth;
+    ticker.classList.add("tick");
+  }, 110);
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => {
+    clearInterval(spinTimer);
+    spinTimer = null;
+    isSpinning = false;
+    result.classList.remove("is-spinning");
+    stapleFilter.disabled = false;
+    showDish(chosen);
+    resetButton.hidden = false;
+    updatePoolNote();
+  }, reducedMotion ? 180 : 1850);
 }
 
 function resetPool() {
+  if (isSpinning) return;
   remainingMenus = currentPool().slice();
   currentMenu = null;
   resetButton.hidden = true;
