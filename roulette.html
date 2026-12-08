@@ -87,6 +87,14 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d6a
 .filter select{min-height:47px}
 .secondary{transition:background .15s,border-color .15s}
 .secondary:hover{border-color:#bdcfb7;color:#456b4c}
+.stop{min-height:49px;padding:11px 20px;border:1px solid #cfaa61;border-radius:14px;background:#fff8e7;color:#72511d;font-weight:900;box-shadow:0 4px 12px #9b783225;animation:stop-pop .22s ease both}
+.stop:hover{background:#ffefc9}
+.stop[hidden]{display:none}
+.favorite{display:inline-flex;align-items:center;justify-content:center;min-height:43px;margin-top:10px;padding:9px 16px;border:1px solid #cfddca;border-radius:12px;background:#eef5eb;color:#365b3d;font-size:12px;font-weight:800;transition:background .15s,border-color .15s,transform .15s}
+.favorite:hover:not(:disabled){transform:translateY(-1px);background:#e3f0de;border-color:#aec7a7}
+.favorite:disabled{cursor:default;opacity:.88}
+.favorite.is-saved{border-color:#c8ddc1;background:#e6f2e1;color:#2f7041}
+@keyframes stop-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @keyframes wheel-turn{to{transform:rotate(360deg)}}
 @keyframes core-bob{to{transform:scale(1.16) rotate(8deg)}}
 @keyframes stage-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -106,7 +114,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d6a
 <section class="intro">
 <span class="eyebrow">TONIGHT’S MENU</span>
 <h1>夜ご飯ルーレット</h1>
-<p>夕食向けの料理から、今夜の一皿をランダムに選びます。迷ったら、まずは回してみよう。</p>
+<p>定番の夕食メニューから、今夜の一皿を選びます。</p>
 </section>
 <section class="roulette-panel" aria-label="夜ご飯ルーレット">
 <div class="controls">
@@ -120,6 +128,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d6a
 </select>
 </label>
 <button class="spin" id="spin-button" type="button" disabled>🎲 ルーレットを回す</button>
+<button class="stop" id="stop-button" type="button" hidden>⏹ ストップ！</button>
 </div>
 <p class="pool-note" id="pool-note" aria-live="polite">夕食の料理を読み込んでいます…</p>
 <div class="result" id="result" aria-live="polite" aria-atomic="true">
@@ -135,6 +144,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d6a
 <script>
 const $ = (selector) => document.querySelector(selector);
 const spinButton = $("#spin-button");
+const stopButton = $("#stop-button");
 const resetButton = $("#reset-button");
 const stapleFilter = $("#staple-filter");
 const result = $("#result");
@@ -143,11 +153,32 @@ let dinnerMenus = [];
 let remainingMenus = [];
 let currentMenu = null;
 let spinTimer = null;
+let spinTimeout = null;
 let isSpinning = false;
+let spinningChoice = null;
+const classicNames = new Set([
+  "親子丼","カレーライス","オムライス","ハンバーグ","唐揚げ","生姜焼き","チャーハン",
+  "天津飯","麻婆豆腐","焼きそば","グラタン","ドリア","カルボナーラ","ナポリタン",
+  "うどん","そば","天ぷら","コロッケ","とんかつ","餃子","肉じゃが","おでん","肉うどん",
+  "ミートソース","ラーメン","味噌ラーメン","塩ラーメン","醤油ラーメン","ビーフシチュー",
+  "クリームシチュー","ロールキャベツ","キーマカレー","カツ丼","牛丼","中華丼","焼うどん",
+  "オムレツ","豚バラ大根","チキン南蛮","鮭の塩焼き","鯖の味噌煮","エビフライ","お好み焼き",
+  "豚丼","野菜炒め","カレーうどん","ハヤシライス","チキンカツ","天丼","海鮮丼","すき焼き",
+  "しゃぶしゃぶ","焼き鳥"
+]);
 
 function currentPool() {
   const staple = stapleFilter.value;
   return dinnerMenus.filter((item) => !staple || item["主食"] === staple);
+}
+
+function getSavedMenus() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("savedMenus") || "[]");
+    return Array.isArray(saved) ? saved.filter((entry) => entry && typeof entry.name === "string") : [];
+  } catch (error) {
+    return [];
+  }
 }
 
 function updatePoolNote() {
@@ -156,7 +187,7 @@ function updatePoolNote() {
   poolNote.textContent = pool.length
     ? currentMenu && left === 0
       ? "この条件の料理をすべて紹介しました。候補をリセットして、もう一度楽しめます。"
-      : "夕食向け " + pool.length + "品 · あと " + left + "品から選べます（同じ条件では重複しません）"
+      : "定番メニュー " + pool.length + "品 · あと " + left + "品から選べます（同じ条件では重複しません）"
     : "この主食に合う夕食の料理が見つかりませんでした。別の条件を選んでください。";
   spinButton.disabled = isSpinning || pool.length === 0 || left === 0;
   spinButton.textContent = isSpinning ? "抽選中…" : currentMenu && left === 0 ? "🎲 もう一度回す" : "🎲 ルーレットを回す";
@@ -191,7 +222,31 @@ function showDish(item) {
   recipe.target = "_blank";
   recipe.rel = "noopener noreferrer";
   recipe.textContent = "レシピを探す ↗";
-  dish.append(label, title, meta, recipe);
+  const favorite = document.createElement("button");
+  favorite.type = "button";
+  favorite.className = "favorite";
+  function updateFavorite() {
+    const saved = getSavedMenus();
+    const alreadySaved = saved.some((entry) => entry.name === item["メニュー名"]);
+    favorite.textContent = alreadySaved ? "✓ お気に入り登録済み" : "♡ お気に入りに追加";
+    favorite.disabled = alreadySaved;
+    favorite.classList.toggle("is-saved", alreadySaved);
+  }
+  favorite.addEventListener("click", () => {
+    try {
+      const saved = getSavedMenus();
+      if (!saved.some((entry) => entry.name === item["メニュー名"])) {
+        saved.push({name:item["メニュー名"],link:recipe.href});
+        localStorage.setItem("savedMenus", JSON.stringify(saved));
+      }
+      updateFavorite();
+    } catch (error) {
+      favorite.textContent = "保存できませんでした";
+      favorite.disabled = true;
+    }
+  });
+  updateFavorite();
+  dish.append(label, title, meta, recipe, favorite);
   result.replaceChildren(dish);
 }
 
@@ -206,13 +261,13 @@ function spin() {
       return;
     }
   }
-  const chosenIndex = Math.floor(Math.random() * pool.length);
-  const chosen = pool[chosenIndex];
-  remainingMenus = remainingMenus.filter((item) => item !== chosen);
+  spinningChoice = pool[Math.floor(Math.random() * pool.length)];
   isSpinning = true;
   spinButton.disabled = true;
   spinButton.textContent = "抽選中…";
   stapleFilter.disabled = true;
+  stopButton.hidden = false;
+  stopButton.disabled = false;
   poolNote.textContent = "ルーレットが今夜の一皿を選んでいます…";
   result.classList.add("is-spinning");
   const stage = document.createElement("div");
@@ -238,7 +293,7 @@ function spin() {
   tickerWindow.className = "ticker-window";
   const ticker = document.createElement("span");
   ticker.className = "ticker-name";
-  ticker.textContent = chosen["メニュー名"];
+  ticker.textContent = spinningChoice["メニュー名"];
   tickerWindow.appendChild(ticker);
   const caption = document.createElement("p");
   caption.className = "spin-caption";
@@ -249,23 +304,32 @@ function spin() {
   resetButton.hidden = true;
   stapleFilter.disabled = true;
   spinTimer = setInterval(() => {
-    const next = pool[Math.floor(Math.random() * pool.length)];
-    ticker.textContent = next["メニュー名"];
+    spinningChoice = pool[Math.floor(Math.random() * pool.length)];
+    ticker.textContent = spinningChoice["メニュー名"];
     ticker.classList.remove("tick");
     void ticker.offsetWidth;
     ticker.classList.add("tick");
   }, 110);
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(() => {
-    clearInterval(spinTimer);
-    spinTimer = null;
-    isSpinning = false;
-    result.classList.remove("is-spinning");
-    stapleFilter.disabled = false;
-    showDish(chosen);
-    resetButton.hidden = false;
-    updatePoolNote();
-  }, reducedMotion ? 180 : 1850);
+  spinTimeout = setTimeout(() => finishSpin(spinningChoice), reducedMotion ? 180 : 2500);
+}
+
+function finishSpin(item) {
+  if (!isSpinning || !item) return;
+  clearInterval(spinTimer);
+  clearTimeout(spinTimeout);
+  spinTimer = null;
+  spinTimeout = null;
+  isSpinning = false;
+  remainingMenus = remainingMenus.filter((menu) => menu !== item);
+  result.classList.remove("is-spinning");
+  stapleFilter.disabled = false;
+  stopButton.hidden = true;
+  stopButton.disabled = true;
+  spinningChoice = null;
+  showDish(item);
+  resetButton.hidden = false;
+  updatePoolNote();
 }
 
 function resetPool() {
@@ -278,6 +342,7 @@ function resetPool() {
 }
 
 spinButton.addEventListener("click", spin);
+stopButton.addEventListener("click", () => finishSpin(spinningChoice));
 resetButton.addEventListener("click", resetPool);
 stapleFilter.addEventListener("change", resetPool);
 
@@ -290,7 +355,8 @@ fetch("./menu.json")
     if (!Array.isArray(data)) throw new Error("料理データの形式を確認できませんでした。");
     dinnerMenus = data.filter((item) =>
       item && item["メニュー名"] &&
-      Array.isArray(item["時間帯"]) && item["時間帯"].includes("夕食")
+      Array.isArray(item["時間帯"]) && item["時間帯"].includes("夕食") &&
+      classicNames.has(item["メニュー名"])
     );
     remainingMenus = dinnerMenus.slice();
     updatePoolNote();
