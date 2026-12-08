@@ -153,7 +153,6 @@ let dinnerMenus = [];
 let remainingMenus = [];
 let currentMenu = null;
 let spinTimer = null;
-let spinTimeout = null;
 let isSpinning = false;
 let spinningChoice = null;
 const classicNames = new Set([
@@ -297,29 +296,26 @@ function spin() {
   tickerWindow.appendChild(ticker);
   const caption = document.createElement("p");
   caption.className = "spin-caption";
-  caption.textContent = "あと少しで決まります…";
+  caption.textContent = "気になる料理が出たら、ストップ！";
   copy.append(spinTitle, tickerWindow, caption);
   stage.append(wheelWrap, copy);
   result.replaceChildren(stage);
   resetButton.hidden = true;
   stapleFilter.disabled = true;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   spinTimer = setInterval(() => {
     spinningChoice = pool[Math.floor(Math.random() * pool.length)];
     ticker.textContent = spinningChoice["メニュー名"];
     ticker.classList.remove("tick");
     void ticker.offsetWidth;
     ticker.classList.add("tick");
-  }, 110);
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  spinTimeout = setTimeout(() => finishSpin(spinningChoice), reducedMotion ? 180 : 2500);
+  }, reducedMotion ? 500 : 100);
 }
 
 function finishSpin(item) {
   if (!isSpinning || !item) return;
   clearInterval(spinTimer);
-  clearTimeout(spinTimeout);
   spinTimer = null;
-  spinTimeout = null;
   isSpinning = false;
   remainingMenus = remainingMenus.filter((menu) => menu !== item);
   result.classList.remove("is-spinning");
@@ -371,3 +367,4 @@ fetch("./menu.json")
 </script>
 </body>
 </html>
+
