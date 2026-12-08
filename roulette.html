@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<title>夜ご飯ルーレット｜献立日和</title>
+<style>
+:root{color-scheme:light;--ink:#26332d;--muted:#718078;--green:#52745c;--deep:#34513e;--mint:#eaf1e9;--paper:#f7f5ef;--line:#e4e7df;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;line-height:1.7}
+a{color:inherit}
+button,select{font:inherit}
+.shell{max-width:1100px;margin:auto;padding:22px 28px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:38px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--deep);color:white;font-size:23px}
+.brand-name{display:block;font-size:18px;font-weight:900;letter-spacing:.04em;line-height:1.3}
+.brand-sub{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em}
+.header-links{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill-link{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:white;text-decoration:none;font-size:12px;font-weight:700}
+.pill-link:hover{border-color:#a8bba6;color:var(--deep)}
+main{max-width:800px;margin:0 auto}
+.eyebrow{color:var(--green);font-size:11px;font-weight:900;letter-spacing:.16em}
+.intro{text-align:center;margin:0 auto 26px}
+h1{margin:8px 0;font-size:clamp(30px,6vw,48px);line-height:1.3;letter-spacing:.02em}
+.intro p{margin:8px auto 0;max-width:540px;color:var(--muted);font-size:14px}
+.roulette-panel{border:1px solid var(--line);border-radius:28px;background:var(--white);padding:clamp(20px,5vw,42px);box-shadow:0 18px 55px #24332c0b}
+.controls{display:flex;align-items:end;justify-content:center;gap:12px;flex-wrap:wrap}
+.filter{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:800}
+select{min-width:190px;padding:10px 36px 10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+.spin{min-height:45px;padding:10px 22px;border:0;border-radius:14px;background:var(--deep);color:white;font-weight:800;box-shadow:0 5px 13px #34513e25;transition:transform .15s,background .15s}
+.spin:hover{transform:translateY(-1px);background:#263f2e}
+.spin:disabled{cursor:wait;opacity:.65}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d6a16e;outline-offset:3px}
+.pool-note{margin:12px 0 0;text-align:center;color:var(--muted);font-size:11px}
+.result{min-height:235px;display:grid;place-items:center;margin:24px 0 0;padding:25px 18px;border:1px dashed #d9dfd5;border-radius:22px;background:linear-gradient(145deg,#fbfcf9,#f3f6f0);text-align:center}
+.placeholder{color:var(--muted)}
+.placeholder-icon{display:block;font-size:36px;margin-bottom:4px}
+.dish{animation:appear .35s ease both}
+.dish-label{color:var(--green);font-size:10px;font-weight:900;letter-spacing:.15em}
+.dish h2{margin:4px 0 8px;font-size:clamp(27px,5vw,40px);line-height:1.35}
+.meta{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.tag{border-radius:999px;padding:4px 10px;background:#eaf1e9;color:var(--deep);font-size:11px;font-weight:700}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.recipe{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid var(--line);border-radius:12px;background:white;text-decoration:none;font-size:12px;font-weight:800}
+.recipe:hover{border-color:#a8bba6;color:var(--deep)}
+.secondary{min-height:42px;padding:9px 15px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.secondary:hover{background:white}
+.error{color:#9e3d32;font-size:13px}
+.footer{text-align:center;margin-top:30px;color:var(--muted);font-size:11px}
+@keyframes appear{from{opacity:.35;transform:translateY(5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.shell{padding:15px 16px 25px}header{align-items:flex-start;margin-bottom:28px}.brand-mark{width:36px;height:36px}.brand-name{font-size:15px}.brand-sub{font-size:8px}.header-links{justify-content:flex-end;gap:6px}.pill-link{padding:7px 10px;font-size:10px}.controls{align-items:stretch;flex-direction:column}.filter,select,.spin{width:100%}.result{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">⌂</span><span><span class="brand-name">献立日和</span><span class="brand-sub">YOUR DAILY MEAL COMPASS</span></span></a>
+<nav class="header-links" aria-label="サイトメニュー"><a class="pill-link" href="index.html">献立診断</a><a class="pill-link" href="favorites.html">♡ お気に入り</a></nav>
+</header>
+<main>
+<section class="intro">
+<span class="eyebrow">TONIGHT’S MENU</span>
+<h1>夜ご飯ルーレット</h1>
+<p>夕食向けの料理から、今夜の一皿をランダムに選びます。迷ったら、まずは回してみよう。</p>
+</section>
+<section class="roulette-panel" aria-label="夜ご飯ルーレット">
+<div class="controls">
+<label class="filter" for="staple-filter">主食の希望
+<select id="staple-filter">
+<option value="">なんでも</option>
+<option value="米">ごはん・丼</option>
+<option value="麺">麺料理</option>
+<option value="パン">パン</option>
+<option value="なし">おかず中心</option>
+</select>
+</label>
+<button class="spin" id="spin-button" type="button" disabled>🎲 ルーレットを回す</button>
+</div>
+<p class="pool-note" id="pool-note" aria-live="polite">夕食の料理を読み込んでいます…</p>
+<div class="result" id="result" aria-live="polite" aria-atomic="true">
+<div class="placeholder"><span class="placeholder-icon" aria-hidden="true">🍽️</span>ボタンを押すと、今夜のメニューが決まります。</div>
+</div>
+<div class="actions">
+<button class="secondary" id="reset-button" type="button" hidden>候補をリセット</button>
+</div>
+</section>
+</main>
+<footer class="footer">献立日和 · 毎日の「何食べよう？」を、ちょっと楽しく。</footer>
+</div>
+<script>
+const $ = (selector) => document.querySelector(selector);
+const spinButton = $("#spin-button");
+const resetButton = $("#reset-button");
+const stapleFilter = $("#staple-filter");
+const result = $("#result");
+const poolNote = $("#pool-note");
+let dinnerMenus = [];
+let remainingMenus = [];
+let currentMenu = null;
+
+function currentPool() {
+  const staple = stapleFilter.value;
+  return dinnerMenus.filter((item) => !staple || item["主食"] === staple);
+}
+
+function updatePoolNote() {
+  const pool = currentPool();
+  const left = remainingMenus.filter((item) => !stapleFilter.value || item["主食"] === stapleFilter.value).length;
+  poolNote.textContent = pool.length
+    ? currentMenu && left === 0
+      ? "この条件の料理をすべて紹介しました。候補をリセットして、もう一度楽しめます。"
+      : "夕食向け " + pool.length + "品 · あと " + left + "品から選べます（同じ条件では重複しません）"
+    : "この主食に合う夕食の料理が見つかりませんでした。別の条件を選んでください。";
+  spinButton.disabled = pool.length === 0 || left === 0;
+  spinButton.textContent = currentMenu && left === 0 ? "🎲 もう一度回す" : "🎲 ルーレットを回す";
+  if (currentMenu && left === 0) spinButton.disabled = false;
+}
+
+function showDish(item) {
+  currentMenu = item;
+  const dish = document.createElement("article");
+  dish.className = "dish";
+  const label = document.createElement("div");
+  label.className = "dish-label";
+  label.textContent = "TONIGHT’S PICK";
+  const title = document.createElement("h2");
+  title.textContent = item["メニュー名"];
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const genreNames = {和:"和食",洋:"洋食",中:"中華",韓:"韓国料理",エスニック:"アジア料理"};
+  [
+    genreNames[item["ジャンル"]] || item["ジャンル"],
+    item["調理時間(分)"] != null ? item["調理時間(分)"] + "分" : "",
+    item["料理カテゴリ"] || ""
+  ].filter(Boolean).forEach((value) => {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = value;
+    meta.appendChild(tag);
+  });
+  const recipe = document.createElement("a");
+  recipe.className = "recipe";
+  recipe.href = "https://cookpad.com/jp/search/" + encodeURIComponent(item["メニュー名"]);
+  recipe.target = "_blank";
+  recipe.rel = "noopener noreferrer";
+  recipe.textContent = "レシピを探す ↗";
+  dish.append(label, title, meta, recipe);
+  result.replaceChildren(dish);
+}
+
+function spin() {
+  let pool = remainingMenus.filter((item) => !stapleFilter.value || item["主食"] === stapleFilter.value);
+  if (!pool.length) {
+    if (currentPool().length) {
+      remainingMenus = currentPool().slice();
+      pool = remainingMenus.slice();
+    } else {
+      return;
+    }
+  }
+  const chosenIndex = Math.floor(Math.random() * pool.length);
+  const chosen = pool[chosenIndex];
+  remainingMenus = remainingMenus.filter((item) => item !== chosen);
+  showDish(chosen);
+  resetButton.hidden = false;
+  updatePoolNote();
+}
+
+function resetPool() {
+  remainingMenus = currentPool().slice();
+  currentMenu = null;
+  resetButton.hidden = true;
+  result.innerHTML = '<div class="placeholder"><span class="placeholder-icon" aria-hidden="true">🍽️</span>ボタンを押すと、今夜のメニューが決まります。</div>';
+  updatePoolNote();
+}
+
+spinButton.addEventListener("click", spin);
+resetButton.addEventListener("click", resetPool);
+stapleFilter.addEventListener("change", resetPool);
+
+fetch("./menu.json")
+  .then((response) => {
+    if (!response.ok) throw new Error("料理データを読み込めませんでした (" + response.status + ")");
+    return response.json();
+  })
+  .then((data) => {
+    if (!Array.isArray(data)) throw new Error("料理データの形式を確認できませんでした。");
+    dinnerMenus = data.filter((item) =>
+      item && item["メニュー名"] &&
+      Array.isArray(item["時間帯"]) && item["時間帯"].includes("夕食")
+    );
+    remainingMenus = dinnerMenus.slice();
+    updatePoolNote();
+  })
+  .catch((error) => {
+    poolNote.textContent = "";
+    const message = document.createElement("p");
+    message.className = "error";
+    message.textContent = error.message + "。ページを再読み込みしてください。";
+    result.replaceChildren(message);
+  });
+</script>
+</body>
+</html>
